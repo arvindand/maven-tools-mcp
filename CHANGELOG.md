@@ -5,9 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.4.1] - 2026-12-12
 
-### Changed (Unreleased)
+If your HTTP client sends an `Origin` header, add the exact origin to `MAVEN_TOOLS_HTTP_ALLOWED_ORIGINS` on the server before upgrading. Separate multiple origins with commas. Requests without that header and clients using STDIO work as before. See the [HTTP setup guide](https://github.com/arvindand/maven-tools-mcp/blob/v3.4.1/docs/setup.md#http-transport).
+
+Version lists and release histories now refresh hourly. If you checked for a version just before it was published, a cached negative answer used to outlive the list it came from. That extra cache entry is gone.
+
+The build uses Maven Central. CI runs with read-only repository access. The release workflow checks the MCP publisher checksum and keeps Docker credentials off the Maven command line.
+
+## Changed (Unreleased)
 
 - Start the 3.4.1-SNAPSHOT development cycle. Registry metadata and build fallback versions remain at 3.4.0.
 - Check HTTP Origin headers against an explicit allowlist. Clients that send an Origin must configure it before upgrading.
@@ -853,7 +859,7 @@ This major release updates tool names and adds stability parameters while mainta
 - Unit and integration tests
 - Maven Central API integration
 
-[Unreleased]: https://github.com/arvindand/maven-tools-mcp/compare/v3.4.0...HEAD
+[3.4.1]: https://github.com/arvindand/maven-tools-mcp/compare/v3.4.0...v3.4.1
 [3.4.0]: https://github.com/arvindand/maven-tools-mcp/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/arvindand/maven-tools-mcp/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/arvindand/maven-tools-mcp/compare/v3.2.4...v3.3.0
