@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed (Unreleased)
+
+- Start the 3.4.2-SNAPSHOT development cycle. Registry metadata and version-pinned examples remain at 3.4.1.
+
 ## [3.4.1] - 2026-12-12
 
 If your HTTP client sends an `Origin` header, add the exact origin to `MAVEN_TOOLS_HTTP_ALLOWED_ORIGINS` on the server before upgrading. Separate multiple origins with commas. Requests without that header and clients using STDIO work as before. See the [HTTP setup guide](https://github.com/arvindand/maven-tools-mcp/blob/v3.4.1/docs/setup.md#http-transport).
@@ -852,6 +858,7 @@ This major release updates tool names and adds stability parameters while mainta
 - Unit and integration tests
 - Maven Central API integration
 
+[Unreleased]: https://github.com/arvindand/maven-tools-mcp/compare/v3.4.1...HEAD
 [3.4.1]: https://github.com/arvindand/maven-tools-mcp/compare/v3.4.0...v3.4.1
 [3.4.0]: https://github.com/arvindand/maven-tools-mcp/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/arvindand/maven-tools-mcp/compare/v3.3.0...v3.3.1
