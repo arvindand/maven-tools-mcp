@@ -332,6 +332,15 @@ jobs:
           echo "Testing image with Context7..."
           ./mvnw verify -Pintegration -DskipUTs -Dit.test='McpStdioConformanceIT,McpImageFeaturesIT' -Dmaven.tools.test.image=maven-tools-mcp:pr-${{ github.event.number }}
 
+          # The full native image has a prewired docs client. Reject private mode before startup.
+          if timeout 30s docker run --rm -i --network=none \
+            -e MAVEN_REPOSITORY_ONLY=true -e MAVEN_CENTRAL_REPOSITORY_BASE_URL=http://127.0.0.1:1/repository \
+            maven-tools-mcp:pr-${{ github.event.number }} > "$RUNNER_TEMP/private-mode.log" 2>&1; then
+            echo "Expected the full native image to reject repository-only mode"
+            exit 1
+          fi
+          grep -F 'Repository-only mode requires the -noc7 native image' "$RUNNER_TEMP/private-mode.log"
+
           echo "Testing image without Context7..."
           ./mvnw verify -Pintegration -DskipUTs -Dit.test='McpStdioConformanceIT,McpImageFeaturesIT' -Dmaven.tools.test.image=maven-tools-mcp:pr-${{ github.event.number }}-noc7 -Dmaven.tools.test.context7=absent
 

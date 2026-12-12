@@ -1,6 +1,12 @@
 {
   "properties": [
     {
+      "name": "maven.repository-only",
+      "type": "java.lang.Boolean",
+      "description": "Restrict outbound requests to the configured Maven repository and disable OSV, deps.dev and Context7.",
+      "defaultValue": false
+    },
+    {
       "name": "maven.central.repository-base-url",
       "type": "java.lang.String",
       "description": "The base URL for direct Maven repository access. Used for fetching maven-metadata.xml files directly for accurate version information.",

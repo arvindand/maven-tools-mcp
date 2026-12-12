@@ -122,7 +122,7 @@ class NetworkCacheTest {
     server.expect(requestTo(url)).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
     VulnerabilityService service =
         new VulnerabilityService(
-            context.getBean(OsvClient.class), context.getBean(MavenCentralService.class));
+            context.getBean(OsvClient.class), context.getBean(MavenCentralService.class), false);
     MavenCoordinate coordinate = MavenCoordinate.of("g", "a", "1");
     assertThat(service.scan(coordinate).status()).isEqualTo(SecurityAssessment.Status.UNKNOWN);
     assertThat(service.scan(coordinate).status()).isEqualTo(SecurityAssessment.Status.UNKNOWN);

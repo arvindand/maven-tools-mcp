@@ -23,19 +23,20 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   update-dependencies:
     name: Run Dependency Agent
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          token: ${{ secrets.COPILOT_BOT_PAT }}
+          persist-credentials: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v6
@@ -53,7 +54,7 @@ jobs:
         run: |
           docker run -d \
             --name maven-tools-mcp \
-            -p 8080:8080 \
+            -p 127.0.0.1:8080:8080 \
             arvindand/maven-tools-mcp:latest-http
           # Wait for health check
           ready=false
@@ -73,6 +74,8 @@ jobs:
           fi
 
       - name: Run dependency agent
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ inputs.mode == 'major' && secrets.COPILOT_GITHUB_TOKEN || '' }}
         run: |
           DRY_RUN_FLAG=""
           if [ "${{ inputs.dry_run }}" = "true" ]; then
@@ -83,7 +86,7 @@ jobs:
             UPDATE_MODE="minor_patch"
           fi
           if [ "$UPDATE_MODE" = "major" ]; then
-            export COPILOT_GITHUB_TOKEN="${{ secrets.COPILOT_BOT_PAT }}"
+            : "${COPILOT_GITHUB_TOKEN:?Set the Copilot-only token for major reviews}"
           fi
           maven-agent \
             -f pom.xml \
@@ -108,9 +111,40 @@ jobs:
             git diff pom.xml
           fi
 
+      - name: Set up Java for dependency resolution
+        if: steps.changes.outputs.changed == 'true' && inputs.dry_run != true && inputs.mode != 'major'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Compare selected dependencies
+        if: steps.changes.outputs.changed == 'true' && inputs.dry_run != true && inputs.mode != 'major'
+        run: |
+          set -euo pipefail
+          # Only the single-module POM from trusted main and the agent's local edits.
+          git show HEAD:pom.xml > "$RUNNER_TEMP/before.xml"
+          cp pom.xml "$RUNNER_TEMP/after.xml"
+          for side in before after; do
+            ./mvnw -B -ntp -f "$RUNNER_TEMP/$side.xml" \
+              org.apache.maven.plugins:maven-dependency-plugin:3.10.0:tree \
+              -DoutputType=json -Dverbose=false -DoutputFile="$RUNNER_TEMP/$side.json"
+          done
+          compare=(maven-impact "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json"
+            --watch org.apache.tomcat.embed:tomcat-embed-core
+            --watch io.modelcontextprotocol.sdk:mcp-core)
+          "${compare[@]}" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo 'The weekly agent applied minor and patch updates. Review the POM diff and CI results before merging.'
+            echo
+            "${compare[@]}" --limit 15
+            echo
+            echo "[Full comparison for $GITHUB_SHA]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          } > "$RUNNER_TEMP/upgrade.md"
+
       - name: Create or update PR
-        if: steps.changes.outputs.changed == 'true' && inputs.dry_run != true
-        uses: peter-evans/create-pull-request@v8
+        if: steps.changes.outputs.changed == 'true' && inputs.dry_run != true && inputs.mode != 'major'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
           token: ${{ secrets.COPILOT_BOT_PAT }}
           branch: bot/dependency-agent-self-update
@@ -120,31 +154,10 @@ jobs:
 
             Applied by copilot-maven-tools-agent weekly workflow using direct MCP.
           title: 'chore(deps): automated dependency updates (minor/patch)'
-          body: |
-            ## Automated Dependency Updates
-
-            This PR was created by the [copilot-maven-tools-agent](agents/copilot-maven-tools-agent/) weekly workflow.
-
-            ### What changed
-            - Minor and patch dependency updates applied automatically through direct MCP tool calls
-            - Major updates are excluded (require manual review)
-
-            ### How to review
-            Check the `pom.xml` diff for the applied version bumps. This workflow relies on the repo's normal PR CI to validate the build. Major updates can be inspected with a manual `major` mode run and are not applied automatically.
-
-            ---
-            *Triggered by: `${{ github.event_name }}` | Run: [${{ github.run_id }}](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})*
+          add-paths: pom.xml
+          body-path: ${{ runner.temp }}/upgrade.md
           labels: dependencies,automated
 
       - name: Summary - no changes
         if: steps.changes.outputs.changed == 'false'
-        run: echo "All dependencies are up to date. No PR created."
-
-      - name: Upload agent logs on failure
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: agent-logs-${{ github.run_id }}
-          path: |
-            ~/.local/share/github-copilot/
-          retention-days: 7
+        run: echo "No POM edits applied. No PR created."

@@ -68,14 +68,11 @@ class McpImageFeaturesIT {
     if (image != null) {
       command = new String[] {"docker", "run", "--rm", "-i", image};
     } else {
-      Path jar =
-          Path.of(
-              System.getProperty("project.build.directory", "target"),
-              System.getProperty("project.build.finalName", "maven-tools-mcp") + ".jar");
+      Path jar = serverJar();
       assertThat(jar)
           .as("repackaged jar must exist by the integration-test phase; run via mvn verify")
           .exists();
-      command = new String[] {"java", "-jar", jar.toAbsolutePath().toString()};
+      command = new String[] {"java", "-jar", jar.toString()};
     }
     StdioMcpTestClient stdio = StdioMcpTestClient.connect(command, Map.of(), timeout);
     client = stdio;
@@ -113,6 +110,50 @@ class McpImageFeaturesIT {
     if ("absent".equals(System.getProperty("maven.tools.test.context7"))) {
       assertThat(client.toolNames()).doesNotContain("resolve_library_id", "query_docs");
     }
+  }
+
+  @Test
+  void repositoryOnlyModeRefusesAnExternalScan() throws Exception {
+    if (System.getProperty("maven.tools.test.http.url") != null) return;
+    String image = System.getProperty("maven.tools.test.image");
+    if (image != null && !"absent".equals(System.getProperty("maven.tools.test.context7"))) return;
+    String mirror = "http://127.0.0.1:1/repository";
+    String[] command =
+        image == null
+            ? new String[] {
+              "java",
+              "-jar",
+              serverJar().toString(),
+              "--maven.repository-only=true",
+              "--maven.central.repository-base-url=" + mirror
+            }
+            : new String[] {
+              "docker",
+              "run",
+              "--rm",
+              "-i",
+              "--network=none",
+              "-e",
+              "MAVEN_REPOSITORY_ONLY=true",
+              "-e",
+              "MAVEN_CENTRAL_REPOSITORY_BASE_URL=" + mirror,
+              image
+            };
+    try (var isolated = StdioMcpTestClient.connect(command, Map.of(), Duration.ofSeconds(30))) {
+      assertThat(isolated.toolNames()).doesNotContain("resolve_library_id", "query_docs");
+      var result =
+          isolated.callTool(
+              "scan_transitive_vulnerabilities",
+              Map.of("dependencies", "com.example:internal:1.0"));
+      assertThat(result.toString()).contains("REPOSITORY_ONLY");
+    }
+  }
+
+  private static Path serverJar() {
+    return Path.of(
+            System.getProperty("project.build.directory", "target"),
+            System.getProperty("project.build.finalName", "maven-tools-mcp") + ".jar")
+        .toAbsolutePath();
   }
 
   @Test

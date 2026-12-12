@@ -67,8 +67,8 @@ The weekly self-update workflow (`.github/workflows/dependency-agent-self-update
 
 1. Starts the Maven Tools MCP HTTP sidecar (`arvindand/maven-tools-mcp:latest-http`)
 2. Runs this agent against the root `pom.xml` with `--http --mode minor_patch`
-3. If `pom.xml` changed, creates or updates a persistent PR branch via `peter-evans/create-pull-request`
-4. CI validates unit/integration tests, protocol conformance and native/JVM images on the PR
+3. If `pom.xml` changed, resolves both POMs, compares the selected dependencies, and includes the result in the automated PR
+4. PR checks cover unit tests, MCP conformance and the JVM image
 
 Manual `major` mode runs still start the same MCP sidecar, but route the analysis through the Copilot SDK. That keeps routine minor/patch updates deterministic while reserving model judgement for major-version migration context.
 
@@ -76,7 +76,33 @@ Required secret: `COPILOT_BOT_PAT` — a fine-grained PAT with:
 
 - Repository contents: write
 - Pull requests: write
-- Copilot Requests permission, used by the dependency agent only in `major` mode
+
+Manual `major` reviews use a separate `COPILOT_GITHUB_TOKEN` secret with Copilot Requests permission. The scheduled job only needs the PR token.
+
+## Compare resolved dependencies
+
+After a parent or BOM upgrade, check which versions Maven actually picked. The comparison runs locally on two existing JSON exports. It works without an MCP server, an API key or a model.
+
+For each revision of a trusted project, export the same module using the same Maven settings, profiles, JDK and scopes. Save the first file as `before.json` and the second as `after.json`.
+
+```bash
+./mvnw org.apache.maven.plugins:maven-dependency-plugin:3.10.0:tree \
+  -DoutputType=json -Dverbose=false -DoutputFile=before.json
+```
+
+With the agent installed, run
+
+```bash
+maven-impact before.json after.json \
+  --watch org.apache.tomcat.embed:tomcat-embed-core \
+  --watch io.modelcontextprotocol.sdk:mcp-core
+```
+
+You can also run `python3 scripts/impact.py` with the same arguments from this directory. The script uses the Python standard library. The export step can execute project build code. Use existing trusted CI exports for an unfamiliar PR.
+
+The Markdown report matches group, artifact, type and classifier. It shows version and scope changes, direct versus transitive dependencies, additions and removals. Each path stops at the selected dependency's parent. Use `--watch` to see a dependency even if its version stayed the same or it was absent in both exports. `--limit 15` shortens the table and keeps watched rows.
+
+Supply one non-empty, unfiltered tree per file, up to 8 MiB each. A failed comparison exits nonzero. A valid export alone cannot tell you if a profile was missing. The report covers project dependencies, including tests by default. Check build plugins, advisory status and the reason a version won separately.
 
 ## Running Tests
 
@@ -95,6 +121,7 @@ src/
   copilot/sdk_client.py    - GitHub Copilot SDK client for major-review mode
 scripts/
   upgrade.py               - Main CLI and upgrade workflow
+  impact.py                - Local comparison of two Maven tree exports
 tests/
   test_analysis.py         - Dependency model/parser tests
   test_pom_edits.py        - Exact edits, stale values, shared properties and XML safety
