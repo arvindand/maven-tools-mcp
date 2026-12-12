@@ -41,6 +41,7 @@ dev = [
 
 [project.scripts]
 maven-agent = "scripts.upgrade:main"
+maven-impact = "scripts.impact:main"
 
 [project.urls]
 Homepage = "https://github.com/arvindand/maven-tools-mcp"

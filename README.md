@@ -1,8 +1,8 @@
 # Maven Tools MCP Server
 
 [![Java](https://img.shields.io/badge/Java-25-orange.svg)](https://openjdk.java.net/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-green.svg)](https://spring.io/projects/spring-boot)
-[![Spring AI](https://img.shields.io/badge/Spring%20AI-2.0.2-green.svg)](https://spring.io/projects/spring-ai)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-green.svg)](https://spring.io/projects/spring-boot)
+[![Spring AI](https://img.shields.io/badge/Spring%20AI-2.1.0-green.svg)](https://spring.io/projects/spring-ai)
 [![MCP Protocol](https://img.shields.io/badge/MCP-2025--11--25-blue.svg)](https://modelcontextprotocol.io/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/arvindand/maven-tools-mcp)](https://github.com/arvindand/maven-tools-mcp/releases/latest)
@@ -70,7 +70,7 @@ Add the following server to `.vscode/mcp.json` in your workspace:
 | `:latest-noc7` | STDIO | No | Networks where Context7 is blocked or not wanted |
 | `:latest-http` | HTTP | Yes | Streamable HTTP clients and sidecar workflows |
 
-The current release is [v3.3.1](https://github.com/arvindand/maven-tools-mcp/releases/tag/v3.3.1). For version-pinned setups, use `:3.3.1`, `:3.3.1-noc7` or `:3.3.1-http`; each supports Linux AMD64 and ARM64.
+The current release is [v3.4.0](https://github.com/arvindand/maven-tools-mcp/releases/tag/v3.4.0). For version-pinned setups, use `:3.4.0`, `:3.4.0-noc7` or `:3.4.0-http`; each supports Linux AMD64 and ARM64.
 
 `CONTEXT7_API_KEY` is optional. Most setups can start without it. If your environment requires Context7 auth, or you want to avoid anonymous limits, pass it through Docker with `-e CONTEXT7_API_KEY`.
 
@@ -131,6 +131,8 @@ The client can combine tool results to report:
 
 For broader questions like "which library should I choose?", combine Maven metadata with Context7 documentation and client-side web search for ecosystem context.
 
+If you're reviewing a parent or BOM upgrade, the [local comparison command](agents/copilot-maven-tools-agent/README.md#compare-resolved-dependencies) shows what Maven selected before and after the edit. For internal builds, check [repository-only mode](docs/setup.md#repository-only-mode) before sharing coordinates.
+
 See [more prompt examples](docs/examples.md) or the [`maven-tools` agent skill](https://github.com/arvindand/agent-skills/tree/main/skills/maven-tools) for guidance on choosing and combining tools.
 
 ## Dogfooding
@@ -172,7 +174,7 @@ Guy Chauliac), scoped here to declared-dep resolution. See [`NOTICE`](NOTICE).
 
 If you want to build or test locally, start with [`docs/setup.md`](docs/setup.md#build-from-source) and the helper scripts in [`build/`](build/).
 
-Check out `v3.3.1` to build this release from source; `main` may contain unreleased changes.
+Check out `v3.4.0` to build this release from source; `main` may contain unreleased changes.
 
 Project history and release notes live in [`CHANGELOG.md`](CHANGELOG.md).
 

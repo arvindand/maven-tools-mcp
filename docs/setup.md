@@ -12,7 +12,7 @@ For a shorter quick-start, see the main [`README.md`](../README.md).
 | `:latest-noc7` | STDIO | No | Networks where Context7 is blocked or unwanted |
 | `:latest-http` | HTTP | Yes | Streamable HTTP clients and sidecar workflows |
 
-Version-pinned equivalents are `:3.3.1`, `:3.3.1-noc7` and `:3.3.1-http`; all three support Linux AMD64 and ARM64. The JVM `-jvm` image is built locally through the helpers and is not published by the release workflow.
+Version-pinned equivalents are `:3.4.0`, `:3.4.0-noc7` and `:3.4.0-http`; all three support Linux AMD64 and ARM64. The JVM `-jvm` image is built locally through the helpers and is not published by the release workflow.
 
 `CONTEXT7_API_KEY` is optional. You can start without it. Pass it only if your environment requires Context7 authentication or you want to avoid anonymous limits.
 
@@ -92,7 +92,7 @@ docker run --rm -p 127.0.0.1:8080:8080 -e CONTEXT7_API_KEY arvindand/maven-tools
 - Java 25
 - The checked-in Maven wrapper (`./mvnw`, or `mvnw.cmd` on Windows); a separate Maven installation is not required
 
-These commands build `main`, which may contain unreleased changes. To build release 3.3.1, run `git checkout v3.3.1` after `cd maven-tools-mcp` and before the Maven build.
+These commands build `main`, which may contain unreleased changes. To build release 3.4.0, run `git checkout v3.4.0` after `cd maven-tools-mcp` and before the Maven build.
 
 ```bash
 git clone https://github.com/arvindand/maven-tools-mcp.git
@@ -106,7 +106,7 @@ For a fuller test build:
 ./mvnw clean verify -Pfull
 ```
 
-The release workflow publishes native Docker images, not standalone native binaries or downloadable JAR assets. For environments without Docker, build the JAR locally. Replace `<version>` below with the project version (`3.3.1` at the `v3.3.1` tag).
+The release workflow publishes native Docker images, not standalone native binaries or downloadable JAR assets. For environments without Docker, build the JAR locally. Replace `<version>` below with the project version (`3.4.0` at the `v3.4.0` tag).
 
 Run the JAR:
 
@@ -223,6 +223,26 @@ The same settings work for the JAR, local JVM image and native images. Version l
 
 Credentials stay on the configured origin and are not sent to OSV. Redirects are rejected, so use the final HTTPS repository URL. POM-declared repositories, Maven `settings.xml` mirrors and local parent paths are not used. See [architecture limits](architecture.md#caches-and-input-limits) for response and input bounds.
 
+### Repository-only mode
+
+Pointing Maven Tools at an internal repository changes where it looks up artifacts. By default, vulnerability checks still send package names and versions to OSV, and transitive scans query deps.dev.
+
+If those coordinates need to stay internal, run the JAR with the following settings and add the authentication variables above as needed.
+
+```bash
+export MAVEN_REPOSITORY_ONLY=true
+export MAVEN_CENTRAL_REPOSITORY_BASE_URL=https://nexus.internal.corp/repository/maven/
+java -jar target/maven-tools-mcp-3.4.0.jar
+```
+
+Use a build that includes this setting. Older releases ignore it. For native builds, use the `-noc7` variant. Startup fails if the repository URL is missing, points to the default Maven Central hosts, or the native image includes a downstream MCP client.
+
+The server restricts outbound requests to the configured repository origin. It disables Context7 and its hints, even when explicitly enabled. Requested vulnerability checks return `UNKNOWN`. POM recommendations count the unchecked dependencies and include a warning. `scan_transitive_vulnerabilities` returns `EXTERNAL_SERVICE_UNAVAILABLE` with reason `REPOSITORY_ONLY`. Retrying won't change that result.
+
+This setting covers Maven Tools itself. Check your agent's other tools and the repository manager's upstream access separately.
+
+### Context7
+
 Context7-specific settings can also be configured through Spring properties:
 
 ```yaml
@@ -231,7 +251,7 @@ context7:
   api-key: ${CONTEXT7_API_KEY:}
 ```
 
-For JVM/JAR runs, use the `no-context7` profile, or set both `CONTEXT7_ENABLED=false` and `SPRING_AI_MCP_CLIENT_ENABLED=false`. The first controls hints/tool exposure; the second disables the outbound MCP client. For native runs, use the separately compiled `-noc7` image.
+For JVM/JAR runs, use the `no-context7` profile, or set both `CONTEXT7_ENABLED=false` and `SPRING_AI_MCP_CLIENT_ENABLED=false`. The first controls guidance hints. The second disables the outbound MCP client and its tools. For native runs, use the separately compiled `-noc7` image.
 
 ## Related Docs
 

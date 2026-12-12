@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.4.0] - 2026-12-12
+
+In #25, four version edits changed 95 resolved dependency versions. Tomcat stayed on 11.0.27. The weekly PR now includes a comparison of what Maven selected before and after the edit. You can run the same comparison locally with `maven-impact`.
+
+For internal repositories, `MAVEN_REPOSITORY_ONLY=true` restricts lookups to the configured repository and disables OSV, deps.dev and Context7. Skipped security checks are reported as unknown.
+
+This release also updates embedded Tomcat to 11.0.30. Manual major-version reviews now use a separate `COPILOT_GITHUB_TOKEN` secret.
+
 ## [3.3.1] - 2026-11-19
 
 ### Fixed (3.3.1)
@@ -836,7 +844,8 @@ This major release updates tool names and adds stability parameters while mainta
 - Unit and integration tests
 - Maven Central API integration
 
-[Unreleased]: https://github.com/arvindand/maven-tools-mcp/compare/v3.3.1...HEAD
+[Unreleased]: https://github.com/arvindand/maven-tools-mcp/compare/v3.4.0...HEAD
+[3.4.0]: https://github.com/arvindand/maven-tools-mcp/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/arvindand/maven-tools-mcp/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/arvindand/maven-tools-mcp/compare/v3.2.4...v3.3.0
 [3.2.4]: https://github.com/arvindand/maven-tools-mcp/compare/v3.2.3...v3.2.4

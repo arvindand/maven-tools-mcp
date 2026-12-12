@@ -47,6 +47,15 @@ class TransitiveDependencyToolsTest {
             });
   }
 
+  @Test
+  void repositoryOnlySkipsBothExternalServices() {
+    when(vulnerabilities.repositoryOnly()).thenReturn(true);
+    var response = tools.scan_transitive_vulnerabilities("corp:lib:1", null);
+    assertThat(response).isInstanceOf(ToolResponse.Error.class);
+    org.mockito.Mockito.verifyNoInteractions(depsDev);
+    verify(vulnerabilities, never()).scanBulk(anyList());
+  }
+
   private static DepsDevGraph graph(String[] gavs, int[]... edges) {
     List<DepsDevGraph.Node> nodes = new ArrayList<>();
     for (int i = 0; i < gavs.length; i++) {

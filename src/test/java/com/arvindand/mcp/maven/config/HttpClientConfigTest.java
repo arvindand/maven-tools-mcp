@@ -62,7 +62,8 @@ class HttpClientConfigTest {
 
   private RestClient restClient(MavenCentralProperties properties) {
     HttpClient client = config.mavenCentralHttpClient(properties);
-    return config.mavenCentralRestClient(config.restClientBuilder(properties, client), properties);
+    return config.mavenCentralRestClient(
+        config.restClientBuilder(properties, client, false), properties);
   }
 
   private String get(MavenCentralProperties properties) {
@@ -106,7 +107,7 @@ class HttpClientConfigTest {
     MavenCentralProperties properties =
         props(new Auth(AuthType.BEARER, null, null, "private-token"));
     RestClient.Builder shared =
-        config.restClientBuilder(properties, config.mavenCentralHttpClient(properties));
+        config.restClientBuilder(properties, config.mavenCentralHttpClient(properties), false);
     RestClient repository = config.mavenCentralRestClient(shared, properties);
     repository.get().uri(baseUrl).retrieve().body(String.class);
     shared.clone().build().get().uri(baseUrl + "/api").retrieve().body(String.class);

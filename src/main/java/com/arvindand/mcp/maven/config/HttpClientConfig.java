@@ -5,6 +5,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
@@ -39,15 +40,49 @@ public class HttpClientConfig {
 
   @Bean
   RestClient.Builder restClientBuilder(
-      MavenCentralProperties properties, HttpClient mavenCentralHttpClient) {
+      MavenCentralProperties properties,
+      HttpClient mavenCentralHttpClient,
+      @Value("${maven.repository-only:false}") boolean repositoryOnly) {
     JdkClientHttpRequestFactory requestFactory =
         new JdkClientHttpRequestFactory(mavenCentralHttpClient);
     // Preserve the previous read-timeout margin (connect timeout + 2s).
     requestFactory.setReadTimeout(properties.timeout().plusSeconds(2));
 
-    return RestClient.builder()
-        .requestFactory(requestFactory)
-        .requestInterceptor(new BoundedResponseInterceptor());
+    var builder =
+        RestClient.builder()
+            .requestFactory(requestFactory)
+            .requestInterceptor(new BoundedResponseInterceptor());
+    if (repositoryOnly) {
+      URI repository = requireCustomRepository(properties.repositoryBaseUrl());
+      builder.requestInterceptor(
+          (request, body, execution) -> {
+            if (!sameOrigin(repository, request.getURI())) {
+              throw new IllegalStateException("Repository-only mode blocks external requests");
+            }
+            return execution.execute(request, body);
+          });
+    }
+    return builder;
+  }
+
+  private static URI requireCustomRepository(String url) {
+    URI repository = URI.create(url);
+    String host = repository.getHost();
+    if (host != null && host.endsWith(".")) host = host.substring(0, host.length() - 1);
+    if (host == null
+        || !("https".equalsIgnoreCase(repository.getScheme())
+            || "http".equalsIgnoreCase(repository.getScheme()))
+        || repository.getUserInfo() != null
+        || repository.getQuery() != null
+        || repository.getFragment() != null
+        || repository.getPort() > 65535
+        || repository.getPort() == 0
+        || host.equalsIgnoreCase("repo1.maven.org")
+        || host.equalsIgnoreCase("repo.maven.apache.org")) {
+      throw new IllegalArgumentException(
+          "Repository-only mode requires a custom HTTP(S) maven.central.repository-base-url");
+    }
+    return repository;
   }
 
   @Bean

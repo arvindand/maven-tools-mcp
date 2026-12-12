@@ -2128,7 +2128,9 @@ public class MavenDependencyTools {
     SecurityOutcome security = applySecurityScan(run, resolved, actions);
     if (security.summary().unknown() > 0) {
       warnings.add(
-          "Security scan unavailable for " + security.summary().unknown() + " dependencies");
+          vulnerabilityService.repositoryOnly()
+              ? VulnerabilityService.SCAN_DISABLED
+              : "Security scan unavailable for " + security.summary().unknown() + " dependencies");
     }
     warnings.addAll(run.warnings());
     List<NeedsAttention> ordered = new ArrayList<>(security.vulnerable());

@@ -139,6 +139,14 @@ public class TransitiveDependencyTools {
               Map.of("maxDependencies", MAX_ROOTS)));
     }
 
+    if (vulnerabilityService.repositoryOnly()) {
+      return ToolResponse.Error.of(
+          new McpError(
+              McpError.EXTERNAL_SERVICE_UNAVAILABLE,
+              "Repository-only mode disables deps.dev and OSV. No transitive scan was performed.",
+              Map.of("reason", "REPOSITORY_ONLY"),
+              null));
+    }
     List<RootOutcome> outcomes =
         BoundedBatch.map(
             roots,
