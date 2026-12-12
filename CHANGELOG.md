@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed (Unreleased)
+
+- Start the 3.4.1-SNAPSHOT development cycle. Registry metadata and build fallback versions remain at 3.4.0.
+
 ## [3.4.0] - 2026-12-12
 
 In #25, four version edits changed 95 resolved dependency versions. Tomcat stayed on 11.0.27. The weekly PR now includes a comparison of what Maven selected before and after the edit. You can run the same comparison locally with `maven-impact`.
