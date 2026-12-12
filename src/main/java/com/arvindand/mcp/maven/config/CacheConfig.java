@@ -27,12 +27,14 @@ public class CacheConfig {
   public CacheManager cacheManager() {
     CaffeineCacheManager cacheManager = new CaffeineCacheManager();
 
-    // Maven Central caches - long TTL since data is stable
-    cacheManager.registerCustomCache(MAVEN_ARTIFACT_TIMESTAMPS, mavenCentralCache());
-    cacheManager.registerCustomCache(MAVEN_VERSION_CHECKS, mavenCentralCache());
-    cacheManager.registerCustomCache(MAVEN_ALL_VERSIONS, mavenCentralCache());
-    cacheManager.registerCustomCache(MAVEN_ACCURATE_HISTORICAL_DATA, mavenCentralCache());
-    cacheManager.registerCustomCache(MAVEN_POM_XML, mavenCentralCache());
+    // Refresh release lists hourly. Published artifact content changes much less often.
+    cacheManager.registerCustomCache(
+        MAVEN_ARTIFACT_TIMESTAMPS, mavenCentralCache(Duration.ofHours(24)));
+    cacheManager.registerCustomCache(MAVEN_VERSION_CHECKS, mavenCentralCache(Duration.ofHours(1)));
+    cacheManager.registerCustomCache(MAVEN_ALL_VERSIONS, mavenCentralCache(Duration.ofHours(1)));
+    cacheManager.registerCustomCache(
+        MAVEN_ACCURATE_HISTORICAL_DATA, mavenCentralCache(Duration.ofHours(1)));
+    cacheManager.registerCustomCache(MAVEN_POM_XML, mavenCentralCache(Duration.ofHours(24)));
 
     // Effective POM cache — keyed by raw pomXml. Smaller capacity (256 entries) since each entry
     // holds a full resolver result and the key itself is a 5-50 KB POM string. The 1h TTL is
@@ -61,11 +63,11 @@ public class CacheConfig {
     return cacheManager;
   }
 
-  private Cache<Object, Object> mavenCentralCache() {
+  private Cache<Object, Object> mavenCentralCache(Duration ttl) {
     return Caffeine.newBuilder()
         .maximumWeight(32L * 1024 * 1024)
         .weigher((Object key, Object value) -> cacheWeight(key, value, 16_384))
-        .expireAfterWrite(Duration.ofHours(24))
+        .expireAfterWrite(ttl)
         .build();
   }
 

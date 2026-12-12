@@ -15,14 +15,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install mcp-publisher
+        env:
+          VERSION: v1.8.26
+          SHA256: 0236fbded8db89b856ac1497158895350e29343e57d6106647ee30cd570af2e6
         run: |
-          VERSION=$(curl -s https://api.github.com/repos/modelcontextprotocol/registry/releases/latest | grep '"tag_name"' | sed -E 's/.*"([^"]+)".*/\1/')
-          ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
-          OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-          curl -L "https://github.com/modelcontextprotocol/registry/releases/download/${VERSION}/mcp-publisher_${OS}_${ARCH}.tar.gz" | tar xz
-          sudo mv mcp-publisher /usr/local/bin/
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 "https://github.com/modelcontextprotocol/registry/releases/download/${VERSION}/mcp-publisher_linux_amd64.tar.gz" -o publisher.tar.gz
+          echo "$SHA256  publisher.tar.gz" | sha256sum --check
+          tar -xzf publisher.tar.gz mcp-publisher
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
       - name: Authenticate with GitHub OIDC
         run: mcp-publisher login github-oidc

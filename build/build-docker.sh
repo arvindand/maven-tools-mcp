@@ -67,17 +67,17 @@ case $choice in
         echo "📦 Running Maven package (skipping tests for faster build)..."
         (cd .. && ./mvnw clean package -DskipTests)
 
-        PROJECT_VERSION=$(cd .. && ./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout 2>/dev/null || echo "3.4.0")
+        PROJECT_VERSION=$("$SCRIPT_DIR/packaged-version.sh")
 
         echo ""
         echo "🐳 Building native image WITH Context7..."
         (cd .. && SPRING_PROFILES_ACTIVE=docker ./mvnw -Pnative spring-boot:build-image \
-          -Dspring-boot.build-image.imageName=maven-tools-mcp:${PROJECT_VERSION})
+          "-Dspring-boot.build-image.imageName=maven-tools-mcp:${PROJECT_VERSION}")
         
         echo ""
         echo "🐳 Building native image WITHOUT Context7 (noc7)..."
         (cd .. && SPRING_PROFILES_ACTIVE=docker,no-context7 ./mvnw -Pnative spring-boot:build-image \
-          -Dspring-boot.build-image.imageName=maven-tools-mcp:${PROJECT_VERSION}-noc7)
+          "-Dspring-boot.build-image.imageName=maven-tools-mcp:${PROJECT_VERSION}-noc7")
         
         echo ""
         echo "✅ Built TWO native images:"
@@ -106,11 +106,11 @@ case $choice in
         echo "📦 Running Maven package (skipping tests for faster build)..."
         (cd .. && ./mvnw clean package -DskipTests)
 
-        PROJECT_VERSION=$(cd .. && ./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout 2>/dev/null || echo "3.4.0")
+        PROJECT_VERSION=$("$SCRIPT_DIR/packaged-version.sh")
 
         echo "🐳 Building JVM Docker image with Jib..."
         (cd .. && ./mvnw jib:dockerBuild \
-          -Dimage=maven-tools-mcp:${PROJECT_VERSION}-jvm)
+          "-Dimage=maven-tools-mcp:${PROJECT_VERSION}-jvm")
         echo ""
         echo "✅ Built JVM image: maven-tools-mcp:${PROJECT_VERSION}-jvm"
         echo ""

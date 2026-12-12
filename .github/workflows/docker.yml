@@ -22,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           java-version: "25"
@@ -38,7 +40,7 @@ jobs:
       - name: Verify release tag matches the project version
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=$(./build/packaged-version.sh)
           test "$GITHUB_REF_NAME" = "v$PROJECT_VERSION"
           case "$PROJECT_VERSION" in *SNAPSHOT*) exit 1 ;; esac
 
@@ -49,6 +51,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Java 25
         uses: actions/setup-java@v5
@@ -76,35 +80,32 @@ jobs:
           password: ${{ secrets.DOCKER_HUB_TOKEN }}
 
       - name: Build and push AMD64 images (with and without Context7)
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=${GITHUB_REF_NAME#v}
 
           # Build AMD64 native image WITH Context7
           SPRING_PROFILES_ACTIVE=docker ./mvnw -Pnative spring-boot:build-image \
             -Dspring-boot.build-image.imageName=arvindand/maven-tools-mcp:${PROJECT_VERSION}-amd64 \
             -Dspring-boot.build-image.env.BP_NATIVE_IMAGE_BUILD_ARGUMENTS="-march=x86-64-v2 --no-fallback" \
             -Dspring-boot.build-image.createdDate=now \
-            -Dspring-boot.build-image.publish=true \
-            -Ddocker.publishRegistry.username="${{ secrets.DOCKER_HUB_USERNAME }}" \
-            -Ddocker.publishRegistry.password="${{ secrets.DOCKER_HUB_TOKEN }}"
+            -Dspring-boot.build-image.publish=true
 
           # Build AMD64 native image WITHOUT Context7 (noc7 variant)
           SPRING_PROFILES_ACTIVE=docker,no-context7 ./mvnw -Pnative spring-boot:build-image \
             -Dspring-boot.build-image.imageName=arvindand/maven-tools-mcp:${PROJECT_VERSION}-noc7-amd64 \
             -Dspring-boot.build-image.env.BP_NATIVE_IMAGE_BUILD_ARGUMENTS="-march=x86-64-v2 --no-fallback" \
             -Dspring-boot.build-image.createdDate=now \
-            -Dspring-boot.build-image.publish=true \
-            -Ddocker.publishRegistry.username="${{ secrets.DOCKER_HUB_USERNAME }}" \
-            -Ddocker.publishRegistry.password="${{ secrets.DOCKER_HUB_TOKEN }}"
+            -Dspring-boot.build-image.publish=true
 
           # Build AMD64 native image with HTTP transport
           SPRING_PROFILES_ACTIVE=http ./mvnw -Pnative spring-boot:build-image \
             -Dspring-boot.build-image.imageName=arvindand/maven-tools-mcp:${PROJECT_VERSION}-http-amd64 \
             -Dspring-boot.build-image.env.BP_NATIVE_IMAGE_BUILD_ARGUMENTS="-march=x86-64-v2 --no-fallback" \
             -Dspring-boot.build-image.createdDate=now \
-            -Dspring-boot.build-image.publish=true \
-            -Ddocker.publishRegistry.username="${{ secrets.DOCKER_HUB_USERNAME }}" \
-            -Ddocker.publishRegistry.password="${{ secrets.DOCKER_HUB_TOKEN }}"
+            -Dspring-boot.build-image.publish=true
 
   build-arm64:
     needs: validate
@@ -113,6 +114,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Java 25
         uses: actions/setup-java@v5
@@ -140,32 +143,29 @@ jobs:
           password: ${{ secrets.DOCKER_HUB_TOKEN }}
 
       - name: Build and push ARM64 images (with and without Context7)
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=${GITHUB_REF_NAME#v}
 
           # Build ARM64 native image WITH Context7
           SPRING_PROFILES_ACTIVE=docker ./mvnw -Pnative spring-boot:build-image \
             -Dspring-boot.build-image.imageName=arvindand/maven-tools-mcp:${PROJECT_VERSION}-arm64 \
             -Dspring-boot.build-image.createdDate=now \
-            -Dspring-boot.build-image.publish=true \
-            -Ddocker.publishRegistry.username="${{ secrets.DOCKER_HUB_USERNAME }}" \
-            -Ddocker.publishRegistry.password="${{ secrets.DOCKER_HUB_TOKEN }}"
+            -Dspring-boot.build-image.publish=true
 
           # Build ARM64 native image WITHOUT Context7 (noc7 variant)
           SPRING_PROFILES_ACTIVE=docker,no-context7 ./mvnw -Pnative spring-boot:build-image \
             -Dspring-boot.build-image.imageName=arvindand/maven-tools-mcp:${PROJECT_VERSION}-noc7-arm64 \
             -Dspring-boot.build-image.createdDate=now \
-            -Dspring-boot.build-image.publish=true \
-            -Ddocker.publishRegistry.username="${{ secrets.DOCKER_HUB_USERNAME }}" \
-            -Ddocker.publishRegistry.password="${{ secrets.DOCKER_HUB_TOKEN }}"
+            -Dspring-boot.build-image.publish=true
 
           # Build ARM64 native image with HTTP transport
           SPRING_PROFILES_ACTIVE=http ./mvnw -Pnative spring-boot:build-image \
             -Dspring-boot.build-image.imageName=arvindand/maven-tools-mcp:${PROJECT_VERSION}-http-arm64 \
             -Dspring-boot.build-image.createdDate=now \
-            -Dspring-boot.build-image.publish=true \
-            -Ddocker.publishRegistry.username="${{ secrets.DOCKER_HUB_USERNAME }}" \
-            -Ddocker.publishRegistry.password="${{ secrets.DOCKER_HUB_TOKEN }}"
+            -Dspring-boot.build-image.publish=true
 
   create-manifest:
     runs-on: ubuntu-latest
@@ -174,6 +174,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Make mvnw executable
         run: chmod +x ./mvnw
@@ -186,7 +188,7 @@ jobs:
 
       - name: Create and push multi-architecture manifests
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=${GITHUB_REF_NAME#v}
 
           # Create multi-architecture manifest for version tag (WITH Context7)
           docker manifest create arvindand/maven-tools-mcp:${PROJECT_VERSION} \
@@ -238,6 +240,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Java 25
         uses: actions/setup-java@v5
@@ -251,7 +255,7 @@ jobs:
 
       - name: Exercise the published stdio images
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=${GITHUB_REF_NAME#v}
           for variant in "" "-noc7"; do
             image="${DOCKER_HUB_REPOSITORY}:${PROJECT_VERSION}${variant}"
             docker pull "$image"
@@ -264,17 +268,19 @@ jobs:
 
       - name: Exercise the published HTTP image
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=${GITHUB_REF_NAME#v}
           docker run --rm -d -p 8080:8080 --name http-published "${DOCKER_HUB_REPOSITORY}:${PROJECT_VERSION}-http"
           trap 'docker stop http-published' EXIT
           curl --fail --retry 10 --retry-all-errors --retry-delay 2 http://localhost:8080/actuator/health/liveness
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Origin: https://untrusted.example' http://localhost:8080/mcp)
+          test "$status" = 403
           ./mvnw verify -Pintegration -DskipUTs -Dit.test=McpImageFeaturesIT \
             -Dmaven.tools.test.http.url=http://localhost:8080/mcp \
             -Dmaven.tools.test.expected.version="${PROJECT_VERSION}"
 
       - name: Verify the latest tags point at this release
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=${GITHUB_REF_NAME#v}
           platform_digests() {
             docker buildx imagetools inspect --raw "$1" | jq -r '.manifests[].digest' | sort
           }
@@ -292,6 +298,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Java 25
         uses: actions/setup-java@v5
@@ -348,4 +356,6 @@ jobs:
           timeout 30s docker run --rm -d -p 8080:8080 --name http-test maven-tools-mcp:pr-${{ github.event.number }}-http
           trap 'docker stop http-test' EXIT
           curl --fail --retry 10 --retry-all-errors --retry-delay 2 http://localhost:8080/actuator/health/liveness
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Origin: https://untrusted.example' http://localhost:8080/mcp)
+          test "$status" = 403
           ./mvnw verify -Pintegration -DskipUTs -Dit.test=McpImageFeaturesIT -Dmaven.tools.test.http.url=http://localhost:8080/mcp

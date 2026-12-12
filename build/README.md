@@ -1,5 +1,7 @@
 # Build Scripts
 
+The local image helpers read the version from the JAR produced by `clean package`. They stop if the build leaves multiple matching JARs or an unexpected version. A separate Maven version lookup is no longer needed.
+
 This directory contains convenient build scripts for the Maven Tools MCP Server project.
 
 ## Scripts Overview
@@ -71,7 +73,7 @@ Built JAR files are placed in: `target/maven-tools-mcp-<version>.jar`
 
 ## Native Image Builds
 
-Native image builds use GraalVM and Spring Boot 4.1's `native` profile. The helpers use Jib for JVM images, because Paketo JVM launch helpers write diagnostics to STDOUT and corrupt MCP framing. Direct `spring-boot:build-image` without `-Pnative` still selects a JVM buildpack image, but is unsuitable for MCP STDIO. The scripts use distinct tags: `<version>` (native), `<version>-noc7` (native without Context7), `<version>-http` (native HTTP), and `<version>-jvm`.
+Native image builds use GraalVM and Spring Boot 4.2's `native` profile. The helpers use Jib for JVM images, because Paketo JVM launch helpers write diagnostics to STDOUT and corrupt MCP framing. Direct `spring-boot:build-image` without `-Pnative` still selects a JVM buildpack image, but is unsuitable for MCP STDIO. The scripts use distinct tags: `<version>` (native), `<version>-noc7` (native without Context7), `<version>-http` (native HTTP), and `<version>-jvm`.
 
 ### Build Commands
 
