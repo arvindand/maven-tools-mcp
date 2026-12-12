@@ -90,9 +90,14 @@ goto :end
 :prepare_image
 call "mvnw.cmd" clean package -DskipTests
 if errorlevel 1 exit /b 1
-set "PROJECT_VERSION="
-for /f "tokens=*" %%i in ('call "mvnw.cmd" help:evaluate -Dexpression=project.version -q -DforceStdout 2^>nul') do set "PROJECT_VERSION=%%i"
-if not defined PROJECT_VERSION set "PROJECT_VERSION=3.4.1"
+set "JAR_NAME="
+for %%i in (target\maven-tools-mcp-*.jar) do (
+    if defined JAR_NAME exit /b 1
+    set "JAR_NAME=%%~ni"
+)
+if not defined JAR_NAME exit /b 1
+set JAR_NAME | findstr /r /x "JAR_NAME=maven-tools-mcp-[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]* JAR_NAME=maven-tools-mcp-[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*-SNAPSHOT" >nul || exit /b 1
+set "PROJECT_VERSION=%JAR_NAME:maven-tools-mcp-=%"
 exit /b 0
 
 :show_result

@@ -40,7 +40,7 @@ jobs:
       - name: Verify release tag matches the project version
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=$(./build/packaged-version.sh)
           test "$GITHUB_REF_NAME" = "v$PROJECT_VERSION"
           case "$PROJECT_VERSION" in *SNAPSHOT*) exit 1 ;; esac
 
@@ -84,7 +84,7 @@ jobs:
           DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
           DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=${GITHUB_REF_NAME#v}
 
           # Build AMD64 native image WITH Context7
           SPRING_PROFILES_ACTIVE=docker ./mvnw -Pnative spring-boot:build-image \
@@ -147,7 +147,7 @@ jobs:
           DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
           DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=${GITHUB_REF_NAME#v}
 
           # Build ARM64 native image WITH Context7
           SPRING_PROFILES_ACTIVE=docker ./mvnw -Pnative spring-boot:build-image \
@@ -188,7 +188,7 @@ jobs:
 
       - name: Create and push multi-architecture manifests
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=${GITHUB_REF_NAME#v}
 
           # Create multi-architecture manifest for version tag (WITH Context7)
           docker manifest create arvindand/maven-tools-mcp:${PROJECT_VERSION} \
@@ -255,7 +255,7 @@ jobs:
 
       - name: Exercise the published stdio images
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=${GITHUB_REF_NAME#v}
           for variant in "" "-noc7"; do
             image="${DOCKER_HUB_REPOSITORY}:${PROJECT_VERSION}${variant}"
             docker pull "$image"
@@ -268,7 +268,7 @@ jobs:
 
       - name: Exercise the published HTTP image
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=${GITHUB_REF_NAME#v}
           docker run --rm -d -p 8080:8080 --name http-published "${DOCKER_HUB_REPOSITORY}:${PROJECT_VERSION}-http"
           trap 'docker stop http-published' EXIT
           curl --fail --retry 10 --retry-all-errors --retry-delay 2 http://localhost:8080/actuator/health/liveness
@@ -280,7 +280,7 @@ jobs:
 
       - name: Verify the latest tags point at this release
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout)
+          PROJECT_VERSION=${GITHUB_REF_NAME#v}
           platform_digests() {
             docker buildx imagetools inspect --raw "$1" | jq -r '.manifests[].digest' | sort
           }

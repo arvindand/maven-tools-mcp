@@ -75,17 +75,17 @@ case $choice in
         (cd .. && ./mvnw clean package -DskipTests)
         
         # Get project version for image name
-        PROJECT_VERSION=$(cd .. && ./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout 2>/dev/null || echo "3.4.1")
+        PROJECT_VERSION=$("$SCRIPT_DIR/packaged-version.sh")
         
         echo ""
         echo "Step 2: Build Native Docker image WITH Context7..."
         (cd .. && SPRING_PROFILES_ACTIVE=docker ./mvnw -Pnative spring-boot:build-image \
-          -Dspring-boot.build-image.imageName=maven-tools-mcp:${PROJECT_VERSION})
+          "-Dspring-boot.build-image.imageName=maven-tools-mcp:${PROJECT_VERSION}")
         
         echo ""
         echo "Step 3: Build Native Docker image WITHOUT Context7..."
         (cd .. && SPRING_PROFILES_ACTIVE=docker,no-context7 ./mvnw -Pnative spring-boot:build-image \
-          -Dspring-boot.build-image.imageName=maven-tools-mcp:${PROJECT_VERSION}-noc7)
+          "-Dspring-boot.build-image.imageName=maven-tools-mcp:${PROJECT_VERSION}-noc7")
         
         echo ""
         echo "✅ Native Docker images built successfully!"
@@ -107,10 +107,10 @@ case $choice in
         (cd .. && ./mvnw clean package -DskipTests)
         
         # Keep JVM tags separate from the native variants.
-        PROJECT_VERSION=$(cd .. && ./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout 2>/dev/null || echo "3.4.1")
+        PROJECT_VERSION=$("$SCRIPT_DIR/packaged-version.sh")
         echo "Step 2: Build JVM Docker image..."
         (cd .. && ./mvnw jib:dockerBuild \
-          -Dimage=maven-tools-mcp:${PROJECT_VERSION}-jvm)
+          "-Dimage=maven-tools-mcp:${PROJECT_VERSION}-jvm")
         
         echo "✅ JVM Docker image built successfully: maven-tools-mcp:${PROJECT_VERSION}-jvm"
         echo ""
@@ -142,12 +142,12 @@ case $choice in
         (cd .. && ./mvnw clean package -DskipTests)
         
         # Get project version for image name
-        PROJECT_VERSION=$(cd .. && ./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout 2>/dev/null || echo "3.4.1")
+        PROJECT_VERSION=$("$SCRIPT_DIR/packaged-version.sh")
         
         echo ""
         echo "Step 2: Build Native Docker image with no-context7 profile..."
         (cd .. && SPRING_PROFILES_ACTIVE=docker,no-context7 ./mvnw -Pnative spring-boot:build-image \
-          -Dspring-boot.build-image.imageName=maven-tools-mcp:${PROJECT_VERSION}-noc7)
+          "-Dspring-boot.build-image.imageName=maven-tools-mcp:${PROJECT_VERSION}-noc7")
         
         echo ""
         echo "✅ Native Docker image built successfully!"
@@ -165,12 +165,12 @@ case $choice in
         (cd .. && ./mvnw clean package -DskipTests)
 
         # Get project version for image name
-        PROJECT_VERSION=$(cd .. && ./mvnw help:evaluate -Dexpression=project.version -q -DforceStdout 2>/dev/null || echo "3.4.1")
+        PROJECT_VERSION=$("$SCRIPT_DIR/packaged-version.sh")
 
         echo ""
         echo "Step 2: Build Native Docker image with http profile..."
         (cd .. && SPRING_PROFILES_ACTIVE=http ./mvnw -Pnative spring-boot:build-image \
-          -Dspring-boot.build-image.imageName=maven-tools-mcp:${PROJECT_VERSION}-http)
+          "-Dspring-boot.build-image.imageName=maven-tools-mcp:${PROJECT_VERSION}-http")
 
         echo ""
         echo "✅ Native Docker image with HTTP transport built successfully!"
