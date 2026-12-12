@@ -13,13 +13,6 @@ Version lists and release histories now refresh hourly. If you checked for a ver
 
 The build uses Maven Central. CI runs with read-only repository access. The release workflow checks the MCP publisher checksum and keeps Docker credentials off the Maven command line.
 
-## Changed (Unreleased)
-
-- Start the 3.4.1-SNAPSHOT development cycle. Registry metadata and build fallback versions remain at 3.4.0.
-- Check HTTP Origin headers against an explicit allowlist. Clients that send an Origin must configure it before upgrading.
-- Refresh version lists hourly and recheck missing versions when the list refreshes. Use Maven Central for the build.
-- Limit CI permissions and verify the MCP publisher checksum before release.
-
 ## [3.4.0] - 2026-12-12
 
 In #25, four version edits changed 95 resolved dependency versions. Tomcat stayed on 11.0.27. The weekly PR now includes a comparison of what Maven selected before and after the edit. You can run the same comparison locally with `maven-impact`.

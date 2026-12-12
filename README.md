@@ -72,6 +72,8 @@ Add the following server to `.vscode/mcp.json` in your workspace:
 
 The current release is [v3.4.1](https://github.com/arvindand/maven-tools-mcp/releases/tag/v3.4.1). For version-pinned setups, use `:3.4.1`, `:3.4.1-noc7` or `:3.4.1-http`; each supports Linux AMD64 and ARM64.
 
+If your HTTP client sends an `Origin` header, [configure trusted origins](docs/setup.md#http-transport) before upgrading to 3.4.1. STDIO clients need no changes.
+
 `CONTEXT7_API_KEY` is optional. Most setups can start without it. If your environment requires Context7 auth, or you want to avoid anonymous limits, pass it through Docker with `-e CONTEXT7_API_KEY`.
 
 For fuller setup guidance, including JAR and native-container usage, Docker Compose, and environment notes, see [`docs/setup.md`](docs/setup.md).
