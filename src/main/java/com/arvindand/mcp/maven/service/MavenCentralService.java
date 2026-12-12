@@ -96,6 +96,7 @@ public class MavenCentralService {
    */
   @Cacheable(
       value = MAVEN_VERSION_CHECKS,
+      unless = "#result == false",
       key =
           "#coordinate.groupId() + ':' + #coordinate.artifactId() + ':' + #version + ':' +"
               + " (#coordinate.packaging() ?: 'jar')")

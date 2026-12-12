@@ -74,6 +74,8 @@ docker run --rm -p 127.0.0.1:8080:8080 arvindand/maven-tools-mcp:latest-http
 
 Connect the MCP client to `http://127.0.0.1:8080/mcp`. This is Streamable HTTP; use an MCP client rather than a browser GET to exercise the protocol. The server does not authenticate incoming HTTP clients. For remote use, place it behind an authenticated TLS gateway and restrict direct network access.
 
+Clients without an `Origin` header work by default. The HTTP server returns 403 when a request includes an `Origin` unless it matches an explicitly trusted browser origin. Set `MAVEN_TOOLS_HTTP_ALLOWED_ORIGINS=https://client.example,https://admin.example:8443` to allow exact origins. Use the scheme, host and optional port with no trailing slash. This check grants no CORS permissions. Configure CORS and authentication at your gateway if needed.
+
 Health endpoints:
 
 - `http://127.0.0.1:8080/actuator/health/liveness`

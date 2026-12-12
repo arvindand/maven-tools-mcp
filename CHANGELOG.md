@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed (Unreleased)
 
 - Start the 3.4.1-SNAPSHOT development cycle. Registry metadata and build fallback versions remain at 3.4.0.
+- Check HTTP Origin headers against an explicit allowlist. Clients that send an Origin must configure it before upgrading.
+- Refresh version lists hourly and recheck missing versions when the list refreshes. Use Maven Central for the build.
+- Limit CI permissions and verify the MCP publisher checksum before release.
 
 ## [3.4.0] - 2026-12-12
 

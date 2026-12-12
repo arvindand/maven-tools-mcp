@@ -6,7 +6,12 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 import io.github.senor14.mcptestkit.McpAssertions;
 import io.github.senor14.mcptestkit.McpServerTest;
 import io.github.senor14.mcptestkit.McpTestClient;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -24,7 +29,9 @@ import org.springframework.test.context.ActiveProfiles;
  * disabled under the {@code test} profile, so this covers the native ten; the aggregation with a
  * connected client is guarded in {@code McpToolsConfigTest}.
  */
-@SpringBootTest(webEnvironment = RANDOM_PORT)
+@SpringBootTest(
+    webEnvironment = RANDOM_PORT,
+    properties = "maven.tools.http.allowed-origins=https://client.example")
 @ActiveProfiles({"test", "http"})
 @McpServerTest(url = "spring:/mcp")
 class McpProtocolConformanceIT {
@@ -42,6 +49,43 @@ class McpProtocolConformanceIT {
     "recommend_pom_upgrades",
     "scan_transitive_vulnerabilities"
   };
+
+  @Value("${local.server.port}")
+  private int port;
+
+  @Test
+  void validatesBrowserOriginsBeforeHandlingTheMcpRequest() throws Exception {
+    try (var client = HttpClient.newHttpClient()) {
+      var request =
+          HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/mcp"))
+              .header("Content-Type", "application/json")
+              .header("Accept", "application/json, text/event-stream")
+              .POST(
+                  HttpRequest.BodyPublishers.ofString(
+                      """
+              {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"origin-test","version":"1"}}}
+              """));
+      var discard = HttpResponse.BodyHandlers.discarding();
+      for (String invalid :
+          new String[] {
+            "null",
+            "https://client.example.invalid",
+            "http://client.example",
+            "https://client.example:8443"
+          }) {
+        assertThat(
+                client.send(request.copy().header("Origin", invalid).build(), discard).statusCode())
+            .isEqualTo(403);
+      }
+      request.header("Origin", "https://client.example");
+      assertThat(client.send(request.build(), discard).statusCode()).isEqualTo(200);
+      assertThat(
+              client
+                  .send(request.header("Origin", "https://client.example").build(), discard)
+                  .statusCode())
+          .isEqualTo(403);
+    }
+  }
 
   @Test
   void mcpEndpointConformsToProtocol(McpTestClient client) {

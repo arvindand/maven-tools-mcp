@@ -67,6 +67,28 @@ class NetworkCacheTest {
   }
 
   @Test
+  void negativeVersionCheckDoesNotOutliveTheMetadata() {
+    var service = context.getBean(MavenCentralService.class);
+    var coordinate = MavenCoordinate.of("g", "a", null);
+    String url = "https://repo.example/g/a/maven-metadata.xml";
+    for (String version : new String[] {"1", "2"}) {
+      server
+          .expect(requestTo(url))
+          .andRespond(
+              withSuccess(
+                  "<metadata><versioning><versions><version>"
+                      + version
+                      + "</version></versions></versioning></metadata>",
+                  MediaType.APPLICATION_XML));
+    }
+    assertThat(service.checkVersionExists(coordinate, "2")).isFalse();
+    assertThat(service.checkVersionExists(coordinate, "2")).isFalse();
+    var manager = context.getBean(org.springframework.cache.CacheManager.class);
+    manager.getCache(com.arvindand.mcp.maven.config.CacheConstants.MAVEN_ALL_VERSIONS).clear();
+    assertThat(service.checkVersionExists(coordinate, "2")).isTrue();
+  }
+
+  @Test
   void allVersionsRetainsOlderReleaseLinesBeyondDisplayLimit() {
     String versions =
         java.util.stream.IntStream.rangeClosed(1, 150)
