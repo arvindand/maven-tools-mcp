@@ -192,12 +192,12 @@ Key points:
 
 ## Technical Snapshot
 
-- Framework: Spring Boot 4.2.0; Spring AI 2.1.0
+- Framework: Spring Boot 4.2.1; Spring AI 2.1.1
 - Java: 25 (LTS)
 - Protocol: MCP 2025-11-25
-- Maven components: `maven-model-builder`, `maven-model`, `maven-artifact` and `maven-repository-metadata` 3.10.2; the full Maven Resolver dependency-graph stack is not used
+- Maven components: `maven-model-builder`, `maven-model`, `maven-artifact` and `maven-repository-metadata` 3.10.3; the full Maven Resolver dependency-graph stack is not used
 - CVSS scoring: `us.springett:cvss-calculator` 1.5.1 for v2/v3/v4 vectors
-- Local JVM container builds: Jib 3.5.3 with Eclipse Temurin 25; native containers use Spring Boot buildpacks
+- Local JVM container builds: Jib 3.5.4 with Eclipse Temurin 25; native containers use Spring Boot buildpacks
 - Default transport for desktop images: stdio
 - HTTP transport available as `:latest-http`
 - Data source: Maven Central metadata

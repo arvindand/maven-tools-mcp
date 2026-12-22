@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.arvindand/maven-tools-mcp",
   "description": "JVM dependency intelligence for AI assistants via Maven Central",
-  "version": "3.4.1",
+  "version": "3.4.2",
   "repository": {
     "url": "https://github.com/arvindand/maven-tools-mcp",
     "source": "github"
@@ -10,7 +10,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "docker.io/arvindand/maven-tools-mcp:3.4.1",
+      "identifier": "docker.io/arvindand/maven-tools-mcp:3.4.2",
       "transport": {
         "type": "stdio"
       },
@@ -32,11 +32,11 @@
     "io.modelcontextprotocol.registry/publisher-provided": {
       "variants": {
         "noc7": {
-          "image": "docker.io/arvindand/maven-tools-mcp:3.4.1-noc7",
+          "image": "docker.io/arvindand/maven-tools-mcp:3.4.2-noc7",
           "description": "Context7-free variant without external documentation integration"
         },
         "http": {
-          "image": "docker.io/arvindand/maven-tools-mcp:3.4.1-http",
+          "image": "docker.io/arvindand/maven-tools-mcp:3.4.2-http",
           "description": "Streamable HTTP transport variant with health probes"
         }
       }

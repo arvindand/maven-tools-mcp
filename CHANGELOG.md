@@ -5,11 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.4.2] - 2026-12-22
 
-### Changed (Unreleased)
+If you run the HTTP image, upgrade to `3.4.2-http`. Spring AI 2.1.1 fixes [request body limits](https://spring.io/security/cve-2026-59493/) and [idle session handling](https://spring.io/security/cve-2026-59490/) for the HTTP transport. STDIO users can keep their existing configuration.
 
-- Start the 3.4.2-SNAPSHOT development cycle. Registry metadata and version-pinned examples remain at 3.4.1.
+Spring Boot 4.2.1 now manages Tomcat 11.0.30, so the separate Tomcat override is gone. The Maven libraries move to 3.10.3 and local JVM builds use Jib 3.5.4.
 
 ## [3.4.1] - 2026-12-12
 
@@ -858,7 +858,7 @@ This major release updates tool names and adds stability parameters while mainta
 - Unit and integration tests
 - Maven Central API integration
 
-[Unreleased]: https://github.com/arvindand/maven-tools-mcp/compare/v3.4.1...HEAD
+[3.4.2]: https://github.com/arvindand/maven-tools-mcp/compare/v3.4.1...v3.4.2
 [3.4.1]: https://github.com/arvindand/maven-tools-mcp/compare/v3.4.0...v3.4.1
 [3.4.0]: https://github.com/arvindand/maven-tools-mcp/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/arvindand/maven-tools-mcp/compare/v3.3.0...v3.3.1
